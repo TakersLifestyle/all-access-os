@@ -24,6 +24,7 @@ interface MemoryAlbum {
   creatorCount: number;
   attendeeCount: number;
   isFeatured?: boolean;
+  slug?: string;
 }
 
 /** Returns the proxied album cover URL served by /api/memories/cover — never the raw Firebase URL. */
@@ -47,7 +48,7 @@ function AlbumCard({ album }: { album: MemoryAlbum }) {
   const [imgError, setImgError] = useState(false);
   const showCover = hasCover(album) && !imgError;
   return (
-    <Link href={`/memories/${album.id}`} className="group block">
+    <Link href={album.slug ? `/community-moments/${album.slug}` : `/memories/${album.id}`} className="group block">
       <div className="relative overflow-hidden rounded-2xl border border-white/10 hover:border-pink-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_40px_rgba(236,72,153,0.10)]">
         <div className="relative h-52 bg-white/[0.03] overflow-hidden">
           {showCover ? (

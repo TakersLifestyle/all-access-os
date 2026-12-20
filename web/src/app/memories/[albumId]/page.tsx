@@ -33,6 +33,15 @@ interface MemoryAlbum {
   focalX?: number;
   focalY?: number;
   zoom?: number;
+  subtitle?: string;
+  aboutText?: string;
+  presentedBy?: string;
+  mediaCoverage?: string;
+  venue?: string;
+  address?: string;
+  theme?: string;
+  hosts?: string[];
+  djs?: string[];
   photoCount: number;
   videoCount: number;
   creatorCount: number;
@@ -533,7 +542,8 @@ function SeriesNavCard({ album, direction }: { album: MemoryAlbum; direction: "p
 
 export default function AlbumPage() {
   const params = useParams();
-  const albumId = (Array.isArray(params?.albumId) ? params.albumId[0] : params?.albumId) ?? "";
+  const rawId = params?.albumId ?? params?.slug;
+  const albumId = (Array.isArray(rawId) ? rawId[0] : rawId) ?? "";
   const { user, profile, isAdmin, canAccessPremiumMemories, loading } = useAuth();
   const router = useRouter();
   const downloadingRef = useRef(false);
@@ -850,6 +860,9 @@ export default function AlbumPage() {
               </div>
             )}
             <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">{album.title}</h1>
+            {album.subtitle && (
+              <p className="text-white/70 text-base md:text-lg font-semibold">{album.subtitle}</p>
+            )}
             <p className="text-white/40 text-sm">
               {formatEventDate(album.eventDate)}{album.location ? ` · ${album.location}` : ""}
             </p>
@@ -867,6 +880,33 @@ export default function AlbumPage() {
 
       {/* ── Content ───────────────────────────────────────── */}
       <main className="max-w-5xl mx-auto px-6 py-10 space-y-8">
+
+        {/* ── About this event (credits) ────────────────────── */}
+        {(album.aboutText || album.presentedBy || album.mediaCoverage) && (
+          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6 space-y-5">
+            <p className="text-white/25 text-[10px] font-bold uppercase tracking-widest">About this event</p>
+            {album.aboutText && (
+              <p className="text-white/60 text-sm leading-relaxed whitespace-pre-line max-w-3xl">{album.aboutText}</p>
+            )}
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+              {([
+                ["Presented by", album.presentedBy],
+                ["Media coverage", album.mediaCoverage],
+                ["Venue", [album.venue, album.address].filter(Boolean).join(" · ")],
+                ["Theme", album.theme],
+                ["Hosts", album.hosts?.join(", ")],
+                ["DJs", album.djs?.join(", ")],
+              ] as [string, string | undefined][])
+                .filter(([, v]) => !!v)
+                .map(([label, value]) => (
+                  <div key={label} className="space-y-0.5">
+                    <dt className="text-white/25 text-[10px] font-bold uppercase tracking-widest">{label}</dt>
+                    <dd className="text-white/70">{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          </section>
+        )}
 
         {/* ── Featured Moments ──────────────────────────────── */}
         {featuredMedia.length > 0 && (
