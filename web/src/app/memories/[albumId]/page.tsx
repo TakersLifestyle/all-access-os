@@ -42,6 +42,8 @@ interface MemoryAlbum {
   theme?: string;
   hosts?: string[];
   djs?: string[];
+  /** Ordered label/value credits. When present, takes precedence over the legacy fields above. */
+  credits?: { label: string; value: string }[];
   photoCount: number;
   videoCount: number;
   creatorCount: number;
@@ -882,21 +884,23 @@ export default function AlbumPage() {
       <main className="max-w-5xl mx-auto px-6 py-10 space-y-8">
 
         {/* ── About this event (credits) ────────────────────── */}
-        {(album.aboutText || album.presentedBy || album.mediaCoverage) && (
+        {(album.aboutText || album.presentedBy || album.mediaCoverage || (album.credits?.length ?? 0) > 0) && (
           <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6 space-y-5">
             <p className="text-white/25 text-[10px] font-bold uppercase tracking-widest">About this event</p>
             {album.aboutText && (
               <p className="text-white/60 text-sm leading-relaxed whitespace-pre-line max-w-3xl">{album.aboutText}</p>
             )}
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-              {([
-                ["Presented by", album.presentedBy],
-                ["Media coverage", album.mediaCoverage],
-                ["Venue", [album.venue, album.address].filter(Boolean).join(" · ")],
-                ["Theme", album.theme],
-                ["Hosts", album.hosts?.join(", ")],
-                ["DJs", album.djs?.join(", ")],
-              ] as [string, string | undefined][])
+              {((album.credits && album.credits.length > 0
+                ? album.credits.map(c => [c.label, c.value])
+                : [
+                    ["Presented by", album.presentedBy],
+                    ["Media coverage", album.mediaCoverage],
+                    ["Venue", [album.venue, album.address].filter(Boolean).join(" · ")],
+                    ["Theme", album.theme],
+                    ["Hosts", album.hosts?.join(", ")],
+                    ["DJs", album.djs?.join(", ")],
+                  ]) as [string, string | undefined][])
                 .filter(([, v]) => !!v)
                 .map(([label, value]) => (
                   <div key={label} className="space-y-0.5">
